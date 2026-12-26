@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#101b19">
+    <title>Cape & Elytra Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" href="src/style.css">
+    <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+    </script>
+</head>
+<body>
+<div class="app">
+    <header class="top"><a class="brand" href="#"><span class="brand-mark">C<span>&</span></span><span>CAPE <b>&</b> ELYTRA<br><small>TEXTURE STUDIO</small></span></a>
+        <div class="docname"><i></i><span id="docLabel">Untitled project</span><span class="saved">SAVED</span></div>
+        <div class="top-actions">
+            <button class="button quiet" id="openProject">↥ &nbsp;Open project</button>
+            <input type="file" id="projectInput" accept="application/json" hidden>
+            <button class="button quiet" id="saveProject">↧ &nbsp;Save project</button>
+            <button class="button primary" id="exportPng">Export PNG <span>↗</span></button>
+            <div class="avatar">CS</div>
+        </div>
+    </header>
+    <nav class="modebar">
+        <div class="tabs">
+            <button class="tab active" data-mode="cape"><span class="tabicon">▱</span> Cape <em>64 × 32</em></button>
+            <button class="tab" data-mode="elytra"><span class="tabicon">◇</span> Elytra <em>64 × 32</em></button>
+        </div>
+        <div class="nav-right"><span class="status-dot"></span>Autosave on <span class="sep">/</span><span
+                id="modeStatus">Cape workspace</span></div>
+    </nav>
+    <main>
+        <aside class="toolrail">
+            <div class="tool-group"><label>TOOLS</label>
+                <button class="tool active" data-tool="pencil" title="Pencil · B">✎<small>Pencil</small></button>
+                <button class="tool" data-tool="eraser" title="Eraser · E">◩<small>Eraser</small></button>
+                <button class="tool" data-tool="fill" title="Fill bucket · G">▨<small>Fill</small></button>
+                <button class="tool" data-tool="picker" title="Color picker · I">⌖<small>Picker</small></button>
+                <button class="tool" data-tool="line" title="Line · L">／<small>Line</small></button>
+                <button class="tool" data-tool="rect" title="Rectangle · U">□<small>Rect</small></button>
+            </div>
+            <div class="tool-group secondary-tools"><label>HISTORY</label>
+                <button class="icon-tool" id="undo" title="Undo">↶</button>
+                <button class="icon-tool" id="redo" title="Redo">↷</button>
+            </div>
+            <button class="help" id="showShortcuts" title="Keyboard shortcuts">?</button>
+        </aside>
+        <section class="workarea">
+            <div class="workspace-head">
+                <div>
+                    <div class="eyebrow">TEXTURE WORKSPACE <span>·</span> <span id="workType">CAPE</span></div>
+                    <h1 id="title">Cape texture</h1></div>
+                <div class="head-tools">
+                    <button class="button subtle" id="importBtn">＋ Import PNG</button>
+                    <input type="file" id="fileInput" accept="image/png" hidden>
+                    <button class="square" id="gridToggle" title="Toggle pixel grid">▦</button>
+                    <button class="square" id="zoomOut">−</button>
+                    <span id="zoomVal">800%</span>
+                    <button class="square" id="zoomIn">＋</button>
+                </div>
+            </div>
+            <div class="canvas-stage">
+                <div class="stage-hud"><span><i class="live-dot"></i> LIVE CANVAS</span><span
+                        id="dimensions">64 × 32 PX</span></div>
+                <div class="canvas-wrap">
+                    <div class="pixel-canvas" id="canvasMount">
+                        <canvas id="artCanvas" width="64" height="32"></canvas>
+                        <canvas id="gridCanvas" width="64" height="32"></canvas>
+                    </div>
+                </div>
+                <div class="stage-footer"><span><kbd>⌘</kbd> + <kbd>scroll</kbd> to zoom</span><span>TRANSPARENT BACKGROUND</span>
+                </div>
+            </div>
+            <div class="bottom-panels">
+                <section class="panel layers-panel">
+                    <div class="panel-title"><span>LAYERS <b>02</b></span>
+                        <div>
+                            <button id="addLayer" title="Add layer">＋</button>
+                            <button id="removeLayer" title="Remove layer">×</button>
+                        </div>
+                    </div>
+                    <div id="layers"></div>
+                </section>
+                <section class="panel color-panel">
+                    <div class="panel-title"><span>COLOR</span>
+                        <button class="tiny" id="swapColor">↔</button>
+                    </div>
+                    <div class="color-row">
+                        <label for="colorPick" class="sr-only">Choose drawing color</label>
+                        <input type="color" id="colorPick" value="#39d98a">
+                        <div><strong id="colorHex">#39D98A</strong><small>Foreground</small></div>
+                        <button class="alpha">100%</button>
+                    </div>
+                    <div class="swatches" id="swatches"></div>
+                </section>
+                <section class="panel info-panel">
+                    <div class="panel-title"><span>TEXTURE INFO</span><span class="lock">● READY</span></div>
+                    <div class="info-line"><span>Canvas</span><b>64 × 32 px</b></div>
+                    <div class="info-line"><span>Format</span><b>RGBA · 8 bit</b></div>
+                    <div class="info-line"><span>Color mode</span><b>True color</b></div>
+                </section>
+            </div>
+        </section>
+        <aside class="rightbar">
+            <section class="preview">
+                <div class="side-head">
+                    <div><label>3D PREVIEW</label>
+                        <h2>Model view</h2></div>
+                    <button class="dots">···</button>
+                </div>
+                <div class="preview-tabs">
+                    <button class="active" data-preview="front">Front</button>
+                    <button data-preview="back">Back</button>
+                </div>
+                <div class="three-wrap" id="threeWrap">
+                    <div class="preview-loading">Loading model…</div>
+                </div>
+                <div class="preview-foot"><span><i class="live-dot"></i> TEXTURE SYNCED</span>
+                    <button id="resetView">⟲ Reset view</button>
+                </div>
+                <div class="view-controls">
+                    <button class="view active" data-view="spread">Spread</button>
+                    <button class="view" data-view="folded">Folded</button>
+                </div>
+                <p class="drag-hint">DRAG TO ROTATE <span>·</span> SCROLL TO ZOOM</p></section>
+            <section class="properties">
+                <div class="side-head">
+                    <div><label>PROPERTIES</label>
+                        <h2>Texture setup</h2></div>
+                    <span class="ready">READY</span></div>
+                <div class="prop-block">
+                    <div class="prop-label">ARTWORK SIDE</div>
+                    <div class="segmented" id="sideControl">
+                        <button class="active" data-side="front">Front</button>
+                        <button data-side="back">Back</button>
+                    </div>
+                    <p>Side artwork is edited independently.</p></div>
+                <div class="prop-block">
+                    <div class="prop-label">PIXEL GRID</div>
+                    <div class="switch-line"><span>Show pixel grid</span>
+                        <button class="switch on" id="gridSwitch"></button>
+                    </div>
+                    <div class="switch-line"><span>Snap to pixel</span>
+                        <button class="switch on" id="snapSwitch"></button>
+                    </div>
+                </div>
+                <div class="prop-block">
+                    <div class="prop-label">SYMMETRY</div>
+                    <div class="switch-line"><span>Mirror drawing</span>
+                        <button class="switch" id="symmetrySwitch"></button>
+                    </div>
+                    <p id="symmetryNote">Available for Elytra textures.</p></div>
+                <div class="prop-block">
+                    <div class="prop-label">TEXTURE MAP</div>
+                    <div class="map-card">
+                        <div class="map-mini" id="mapMini"></div>
+                        <div><strong id="mapTitle">Cape UV layout</strong><small>Vanilla Java Edition</small></div>
+                        <button title="View texture map">↗</button>
+                    </div>
+                    <p class="fineprint">Texture regions follow the vanilla model UV map.</p></div>
+            </section>
+        </aside>
+    </main>
+    <footer>
+        <span>✳ &nbsp;BUILT FOR BLOCK-BY-BLOCK CREATIVITY</span><span>CAPE & ELYTRA STUDIO <b>·</b> JAVA EDITION</span><span>v0.1.0 <span
+            class="footdot">●</span></span></footer>
+</div>
+<dialog id="shortcutsDialog" class="shortcuts-dialog">
+    <div class="dialog-head">
+        <div><label>QUICK REFERENCE</label>
+            <h2>Keyboard shortcuts</h2></div>
+        <button id="closeShortcuts" class="dialog-close" aria-label="Close shortcuts">×</button>
+    </div>
+    <div class="shortcut-list">
+        <div><span>Pencil</span><kbd>B</kbd></div>
+        <div><span>Eraser</span><kbd>E</kbd></div>
+        <div><span>Fill bucket</span><kbd>G</kbd></div>
+        <div><span>Color picker</span><kbd>I</kbd></div>
+        <div><span>Line</span><kbd>L</kbd></div>
+        <div><span>Rectangle</span><kbd>U</kbd></div>
+        <div><span>Undo</span><kbd>⌘/Ctrl Z</kbd></div>
+        <div><span>Redo</span><kbd>⌘/Ctrl Shift Z</kbd></div>
+        <div><span>Zoom in / out</span><kbd>⌘/Ctrl Scroll</kbd></div>
+    </div>
+    <p>Shortcuts are disabled while typing in a field.</p></dialog>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
